@@ -1,0 +1,58 @@
+name: CI – so sánh chạy toàn bộ và Impact-Aware RTS-TCP
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  chay-toan-bo:
+    name: 1. Chạy toàn bộ test (quy trình hiện tại)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Tải mã nguồn
+        uses: actions/checkout@v4
+      - name: Cài Java 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+      - name: Bật máy chủ MQTT (broker)
+        run: |
+          bash start-broker.sh
+          sleep 5
+      - name: Biên dịch (không tính vào thời gian test)
+        run: mvn -B -q install -DskipTests
+      - name: Chạy toàn bộ test
+        run: bash impact_aware_rts/run_full.sh
+
+  impact-aware:
+    name: 2. Impact-Aware RTS-TCP (chọn + xếp thứ tự)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Tải mã nguồn
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Cài Java 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+      - name: Bật máy chủ MQTT (broker)
+        run: |
+          bash start-broker.sh
+          sleep 5
+      - name: Biên dịch (không tính vào thời gian test)
+        run: mvn -B -q install -DskipTests
+      - name: Impact-Aware RTS-TCP – chọn và xếp thứ tự ca kiểm thử
+        run: |
+          CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || true)
+          echo "File bị sửa trong commit:"; echo "$CHANGED"
+          python3 impact_aware_rts/select_tests.py $CHANGED > selected.txt
+          cat selected.txt
+      - name: Chạy các test đã chọn theo thứ tự
+        run: bash impact_aware_rts/run_selected.sh selected.txt
