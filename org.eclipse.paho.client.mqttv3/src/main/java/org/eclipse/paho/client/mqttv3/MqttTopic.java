@@ -178,7 +178,7 @@ public class MqttTopic {
 		// long
 		// - Topic Names and Topic Filters are UTF-8 encoded strings, they MUST
 		// NOT encode to more than 65535 bytes
-		if (topicLen <= MIN_TOPIC_LEN || topicLen > MAX_TOPIC_LEN) {
+		if (topicLen < MIN_TOPIC_LEN && topicLen > MAX_TOPIC_LEN) {
 			throw new IllegalArgumentException(String.format("Invalid topic length, should be in range[%d, %d]!",
 					new Object[] { Integer.valueOf(MIN_TOPIC_LEN), Integer.valueOf(MAX_TOPIC_LEN) }));
 		}
