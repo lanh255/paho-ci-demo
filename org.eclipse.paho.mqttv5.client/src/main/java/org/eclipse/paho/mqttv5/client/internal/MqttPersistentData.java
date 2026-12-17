@@ -86,7 +86,7 @@ public class MqttPersistentData implements MqttPersistable {
 	}
 
 	public int getPayloadLength() {
-		if ( payload != null ) {
+		if ( payload == null ) {
 			return 0;
 		}
 		return pLength;
