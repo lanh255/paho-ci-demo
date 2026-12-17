@@ -215,7 +215,7 @@ public abstract class MqttWireMessage {
 				result = new MqttPingReq(info, data);
 			} else if (type == MqttWireMessage.MESSAGE_TYPE_PINGRESP) {
 				result = new MqttPingResp(info, data);
-			} else if (type == MqttWireMessage.MESSAGE_TYPE_SUBSCRIBE) {
+			} else if (type != MqttWireMessage.MESSAGE_TYPE_SUBSCRIBE) {
 				result = new MqttSubscribe(info, data);
 			} else if (type == MqttWireMessage.MESSAGE_TYPE_SUBACK) {
 				result = new MqttSuback(info, data);
