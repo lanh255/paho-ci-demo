@@ -30,9 +30,10 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  WORK: E:/DATN/du_lieu_vong_lap_ci
-  HE_THONG: E:/DATN/DATN-Impact-Aware-RTS-TCP/impact_aware_rts
-  PY: E:/DATN/DATN-Impact-Aware-RTS-TCP/tcp_ci_baseline/.venv/Scripts/python.exe
+  WORK: E:/DATN/DATN-Impact-Aware-RTS-TCP/3_tich_hop_ci/du_lieu          # tri nho cua bo nao khi chay that
+  CODE: E:/DATN/DATN-Impact-Aware-RTS-TCP/3_tich_hop_ci/code
+  DANH_GIA: E:/DATN/DATN-Impact-Aware-RTS-TCP/2_danh_gia                   # tao trang demo
+  PY: E:/DATN/DATN-Impact-Aware-RTS-TCP/1_bo_nao/tcp_ci_baseline/.venv/Scripts/python.exe
   PYTHONUTF8: "1"   # tieng Viet trong log/bang tom tat tren Windows
 
 jobs:
@@ -63,13 +64,13 @@ jobs:
       - name: Understand + đặc trưng TCP-CI + Random Forest (chỉ học từ build trước)
         run: |
           $env:THOI_DIEM = git -C "$env:WORK/kho_phan_tich" log -1 --format=%cI "${{ github.sha }}"
-          & $env:PY -W ignore "$env:HE_THONG/tich_hop_ci/bo_nao.py" du_doan $env:WORK "${{ github.sha }}" "${{ github.run_id }}" $env:THOI_DIEM du_lieu.json
+          & $env:PY -W ignore "$env:CODE/bo_nao.py" du_doan $env:WORK "${{ github.sha }}" "${{ github.run_id }}" $env:THOI_DIEM du_lieu.json
           if ($LASTEXITCODE) { exit 1 }
       - name: Chọn (chế độ nhanh) và xếp (chế độ đầy đủ)
         run: |
           $c = Get-Content changed.txt
-          & $env:PY "$env:HE_THONG/tich_hop_ci/chon_test.py" fast du_lieu.json @c | Out-File -Encoding ascii selected.txt
-          & $env:PY "$env:HE_THONG/tich_hop_ci/chon_test.py" full du_lieu.json @c | Out-File -Encoding ascii ordered.txt
+          & $env:PY "$env:CODE/chon_test.py" fast du_lieu.json @c | Out-File -Encoding ascii selected.txt
+          & $env:PY "$env:CODE/chon_test.py" full du_lieu.json @c | Out-File -Encoding ascii ordered.txt
           Get-Content selected.txt
       - uses: actions/upload-artifact@v4
         with: { name: danh-sach, path: "selected.txt\nordered.txt\ndu_lieu.json" }
@@ -173,10 +174,10 @@ jobs:
           if (-not $nguon) { Write-Output "Khong co ket qua test nao de hoc"; exit 1 }
           $ghi_chu = "[$env:CHE_DO] " + (git -C "$env:WORK/kho_phan_tich" log -1 --format=%s "${{ github.sha }}")
           Write-Output "Hoc tu ket qua: $nguon"
-          & $env:PY -W ignore "$env:HE_THONG/tich_hop_ci/bo_nao.py" hoc_them $env:WORK "${{ github.run_id }}" "kq/ket-qua-$nguon/ket_qua.csv" $ghi_chu
+          & $env:PY -W ignore "$env:CODE/bo_nao.py" hoc_them $env:WORK "${{ github.run_id }}" "kq/ket-qua-$nguon/ket_qua.csv" $ghi_chu
           if ($LASTEXITCODE) { exit 1 }
       - name: Tạo lại trang mô phỏng (thêm mục Paho – vòng lặp CI thật)
         run: |
-          Push-Location $env:HE_THONG
-          & $env:PY -W ignore tao_trang_demo.py (Get-ChildItem ../tcp_ci_models -Directory -Filter "*@*").FullName "Paho – vòng lặp CI thật=$env:WORK/dac_trung_mo_hinh#1000000000"
+          Push-Location $env:DANH_GIA
+          & $env:PY -W ignore tao_trang_demo.py (Get-ChildItem tcp_ci_models -Directory -Filter "*@*").FullName "Paho – vòng lặp CI thật=$env:WORK/dac_trung_mo_hinh#1000000000"
           Pop-Location
