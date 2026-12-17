@@ -61,7 +61,7 @@ public class MqttDisconnect extends MqttWireMessage {
 		ByteArrayInputStream bais = new ByteArrayInputStream(data);
 		CountingInputStream counter = new CountingInputStream(bais);
 		DataInputStream inputStream = new DataInputStream(counter);
-		if(data.length - counter.getCounter() > 1) {
+		if(data.length - counter.getCounter() >= 1) {
 			returnCode = inputStream.readUnsignedByte();
 			validateReturnCode(returnCode, validReturnCodes);
 		}
