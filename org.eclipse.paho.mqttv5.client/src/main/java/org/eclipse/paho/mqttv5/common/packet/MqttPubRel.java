@@ -61,7 +61,7 @@ public class MqttPubRel extends MqttPersistableWireMessage {
 		validateReturnCode(returnCode, validReturnCodes);
 		this.reasonCode = returnCode;
 		this.msgId = msgId;
-		if (properties == null) {
+		if (properties != null) {
 			this.properties = properties;
 		} else {
 			this.properties = new MqttProperties();

@@ -1385,7 +1385,7 @@ public class MqttProperties {
 		if (authenticationMethod != null) {
 			sb.append(", authenticationMethod=" + authenticationMethod);
 		}
-		if (authenticationData != null) {
+		if (authenticationData == null) {
 			sb.append(", authenticationData=" + Arrays.toString(authenticationData));
 		}
 		if (reasonString != null) {
