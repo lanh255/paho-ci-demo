@@ -7,6 +7,7 @@ LIST="$1"; TITLE="${2:-Kết quả chạy ca kiểm thử}"
 START=$(date +%s); FIRST_FAIL=""; STATUS=0; I=0; ROWS=""
 N=$(grep -c . "$LIST")
 while read -r MODULE CLS; do
+  MODULE="${MODULE%$'\r'}"; CLS="${CLS%$'\r'}"
   [ -z "$MODULE" ] && continue
   I=$((I+1)); SHORT="${CLS##*.}"
   if [ ! -f "$MODULE/src/test/java/${CLS//.//}.java" ]; then

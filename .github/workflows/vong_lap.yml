@@ -68,9 +68,9 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
       - name: Chọn (chế độ nhanh) và xếp (chế độ đầy đủ)
         run: |
-          $c = Get-Content changed.txt
-          & $env:PY "$env:CODE/chon_test.py" fast du_lieu.json @c | Out-File -Encoding ascii selected.txt
-          & $env:PY "$env:CODE/chon_test.py" full du_lieu.json @c | Out-File -Encoding ascii ordered.txt
+          $c = @(Get-Content changed.txt)
+          & $env:PY "$env:CODE/chon_test.py" fast du_lieu.json $c | Out-File -Encoding ascii selected.txt
+          & $env:PY "$env:CODE/chon_test.py" full du_lieu.json $c | Out-File -Encoding ascii ordered.txt
           Get-Content selected.txt
       - uses: actions/upload-artifact@v4
         with: { name: danh-sach, path: "selected.txt\nordered.txt\ndu_lieu.json" }
