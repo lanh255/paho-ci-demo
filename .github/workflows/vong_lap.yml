@@ -6,13 +6,24 @@
 #   2-4.         (may GitHub): chay test cua ba quy trinh tren cung commit
 #   5. hoc-them  (self-hosted): ghi ket qua that vao lich su -> commit sau dung lich su moi
 #
-# Chi chay khi co push len nhanh vong-lap (khong chay cho pull request tu ben ngoai),
+# Chon che do: ca-ba (so sanh ca 3), nhanh, day-du.
+#   - push: mac dinh ca-ba; ghi [nhanh] hoac [day-du] trong noi dung commit de chon
+#   - bam "Run workflow" tren tab Actions: chon trong danh sach
+# Bo nao hoc them tu ket qua day du nhat co: hien tai > day du (deu du 49 test) > nhanh (chi test da chon).
+# Chi chay khi co push len nhanh vong-lap hoac bam tay (khong chay cho pull request tu ben ngoai),
 # va moi lan chi mot vong (concurrency) de lich su luon theo dung thu tu thoi gian.
 name: Vòng lặp Impact-Aware RTS-TCP
 
 on:
   push:
     branches: [vong-lap]
+  workflow_dispatch:
+    inputs:
+      che_do:
+        description: "Chế độ chạy"
+        type: choice
+        options: [ca-ba, nhanh, day-du]
+        default: ca-ba
 
 concurrency:
   group: vong-lap
@@ -30,7 +41,19 @@ jobs:
     runs-on: [self-hosted, Windows]
     timeout-minutes: 60
     defaults: { run: { shell: powershell } }
+    outputs:
+      che_do: ${{ steps.chon.outputs.che_do }}
     steps:
+      - name: Chọn chế độ chạy
+        id: chon
+        env:
+          NHAP: ${{ inputs.che_do }}
+          NOI_DUNG: ${{ github.event.head_commit.message }}
+        run: |
+          $m = if ($env:NHAP) { $env:NHAP } elseif ($env:NOI_DUNG -match '\[day-du\]') { 'day-du' } elseif ($env:NOI_DUNG -match '\[nhanh\]') { 'nhanh' } else { 'ca-ba' }
+          "che_do=$m" | Out-File -Append -Encoding ascii $env:GITHUB_OUTPUT
+          "## Chế độ chạy: **$m**" | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+          Write-Output "Che do: $m"
       - name: Lấy đúng commit này về kho phân tích (không lấy commit sau nó)
         run: |
           git -C "$env:WORK/repo" fetch -q "https://github.com/${{ github.repository }}" "+${{ github.sha }}:refs/heads/vong-lap"
@@ -38,8 +61,8 @@ jobs:
           git -C "$env:WORK/repo" diff --name-only "${{ github.sha }}^" "${{ github.sha }}" | Out-File -Encoding ascii changed.txt
           Get-Content changed.txt
       - name: Understand + đặc trưng TCP-CI + Random Forest (chỉ học từ build trước)
-        env: { THOI_DIEM: "${{ github.event.head_commit.timestamp }}" }
         run: |
+          $env:THOI_DIEM = git -C "$env:WORK/repo" log -1 --format=%cI "${{ github.sha }}"
           & $env:PY -W ignore "$env:HE_THONG/ci/vong_lap.py" du_doan $env:WORK "${{ github.sha }}" "${{ github.run_id }}" $env:THOI_DIEM du_lieu.json
           if ($LASTEXITCODE) { exit 1 }
       - name: Chọn (chế độ nhanh) và xếp (chế độ đầy đủ)
@@ -54,6 +77,7 @@ jobs:
   hien-tai:
     name: 2. Quy trình hiện tại (chạy toàn bộ)
     needs: du-doan
+    if: needs.du-doan.outputs.che_do == 'ca-ba'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -73,11 +97,12 @@ jobs:
         run: python3 impact_aware_rts/ci/surefire_csv.py . ket_qua.csv
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: ket-qua, path: ket_qua.csv }
+        with: { name: ket-qua-hien-tai, path: ket_qua.csv }
 
   che-do-nhanh:
     name: 3. Chế độ nhanh (chọn + xếp thứ tự)
     needs: du-doan
+    if: needs.du-doan.outputs.che_do != 'day-du'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -95,10 +120,17 @@ jobs:
       - name: Chạy các test đã chọn theo thứ tự
         run: |
           bash impact_aware_rts/ci/run_tests.sh selected.txt "Chế độ nhanh: kết quả chạy các ca kiểm thử đã chọn"
+      - name: Gom kết quả từng ca kiểm thử (gửi về cho bộ não)
+        if: always()
+        run: python3 impact_aware_rts/ci/surefire_csv.py . ket_qua.csv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ket-qua-nhanh, path: ket_qua.csv }
 
   che-do-day-du:
     name: 4. Chế độ đầy đủ (chạy đủ, xếp lại)
     needs: du-doan
+    if: needs.du-doan.outputs.che_do != 'nhanh'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -116,21 +148,32 @@ jobs:
       - name: Chạy toàn bộ test theo thứ tự mới
         run: |
           bash impact_aware_rts/ci/run_tests.sh ordered.txt "Chế độ đầy đủ: kết quả chạy toàn bộ ca kiểm thử theo thứ tự mới"
+      - name: Gom kết quả từng ca kiểm thử (gửi về cho bộ não)
+        if: always()
+        run: python3 impact_aware_rts/ci/surefire_csv.py . ket_qua.csv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ket-qua-day-du, path: ket_qua.csv }
 
   hoc-them:
     name: 5. Bộ não – học thêm kết quả thật
-    needs: [hien-tai, che-do-nhanh, che-do-day-du]
-    if: ${{ !cancelled() && needs.hien-tai.result != 'skipped' }}
+    needs: [du-doan, hien-tai, che-do-nhanh, che-do-day-du]
+    if: ${{ !cancelled() && needs.du-doan.result == 'success' }}
     runs-on: [self-hosted, Windows]
     timeout-minutes: 30
     defaults: { run: { shell: powershell } }
     steps:
       - uses: actions/download-artifact@v4
-        with: { name: ket-qua }
+        with: { pattern: ket-qua-*, path: kq }
       - name: Ghi kết quả thật vào lịch sử, cập nhật đặc trưng cho commit sau
-        env: { GHI_CHU: "${{ github.event.head_commit.message }}" }
+        env: { CHE_DO: "${{ needs.du-doan.outputs.che_do }}" }
         run: |
-          & $env:PY -W ignore "$env:HE_THONG/ci/vong_lap.py" hoc_them $env:WORK "${{ github.run_id }}" ket_qua.csv $env:GHI_CHU
+          # lay ket qua day du nhat: hien tai > day du (deu du test) > nhanh (chi test da chon)
+          $nguon = @('hien-tai', 'day-du', 'nhanh') | Where-Object { Test-Path "kq/ket-qua-$_/ket_qua.csv" } | Select-Object -First 1
+          if (-not $nguon) { Write-Output "Khong co ket qua test nao de hoc"; exit 1 }
+          $ghi_chu = "[$env:CHE_DO] " + (git -C "$env:WORK/repo" log -1 --format=%s "${{ github.sha }}")
+          Write-Output "Hoc tu ket qua: $nguon"
+          & $env:PY -W ignore "$env:HE_THONG/ci/vong_lap.py" hoc_them $env:WORK "${{ github.run_id }}" "kq/ket-qua-$nguon/ket_qua.csv" $ghi_chu
           if ($LASTEXITCODE) { exit 1 }
       - name: Tạo lại trang mô phỏng (thêm mục Paho – vòng lặp CI thật)
         run: |
