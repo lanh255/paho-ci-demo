@@ -136,7 +136,7 @@ public class MqttDataTypesTest {
 	 */
 	@Test
 	public void testICanEatGlass() throws IOException, MqttException {
-		ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+		ClassLoader classLoader = getClass().getClassLoader();
 		String encodedFileName = classLoader.getResource("i_can_eat_glass.txt").getFile();
 		String decodedFileName;
 		try {
