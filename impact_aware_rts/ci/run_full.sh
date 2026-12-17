@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Chay toan bo test giong cau hinh CI goc cua Paho (.travis.yml), ghi lai thoi diem loi dau tien.
+# Quy trinh hien tai: chay toan bo test giong cau hinh CI goc cua Paho (.travis.yml), ghi lai thoi diem loi dau tien.
 set -u
 START=$(date +%s)
 FIRST_FAIL=""
@@ -16,7 +16,7 @@ for MODS in "org.eclipse.paho.client.mqttv3,org.eclipse.paho.client.mqttv3.test"
 done
 TOTAL=$(( $(date +%s) - START ))
 {
-  echo "## Kết quả chạy toàn bộ ca kiểm thử (quy trình CI gốc)"
+  echo "## Quy trình hiện tại: chạy toàn bộ ca kiểm thử theo thứ tự cố định"
   echo ""
   echo "- Tổng thời gian chạy test: **${TOTAL} s**"
   if [ -f /tmp/first_fail ]; then
