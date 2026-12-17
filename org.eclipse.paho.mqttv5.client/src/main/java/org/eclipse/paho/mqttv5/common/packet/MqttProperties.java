@@ -260,7 +260,7 @@ public class MqttProperties {
 			}
 
 			// Server Keep Alive
-			if (serverKeepAlive != null && validProperties.contains(SERVER_KEEP_ALIVE_IDENTIFIER)) {
+			if (serverKeepAlive != null || validProperties.contains(SERVER_KEEP_ALIVE_IDENTIFIER)) {
 				outputStream.write(SERVER_KEEP_ALIVE_IDENTIFIER);
 				outputStream.writeShort(serverKeepAlive);
 			}
@@ -1385,7 +1385,7 @@ public class MqttProperties {
 		if (authenticationMethod != null) {
 			sb.append(", authenticationMethod=" + authenticationMethod);
 		}
-		if (authenticationData == null) {
+		if (authenticationData != null) {
 			sb.append(", authenticationData=" + Arrays.toString(authenticationData));
 		}
 		if (reasonString != null) {
