@@ -4,7 +4,7 @@
 #   danh_sach.txt: moi dong "<module> <ten_lop_day_du>" (dau ra cua chon_test.py)
 set -u
 LIST="$1"; TITLE="${2:-Kết quả chạy ca kiểm thử}"
-START=$(date +%s); FIRST_FAIL=""; STATUS=0; I=0; ROWS=""
+START=$(date +%s); FIRST_FAIL=""; STATUS=0; I=0; ROWS=""; echo "thu_tu,ca_kiem_thu,ket_qua,thoi_gian,tinh_tu_dau" > thu_tu_chay.csv
 N=$(grep -c . "$LIST")
 while read -r MODULE CLS; do
   MODULE="${MODULE%$'\r'}"; CLS="${CLS%$'\r'}"
@@ -12,7 +12,7 @@ while read -r MODULE CLS; do
   I=$((I+1)); SHORT="${CLS##*.}"
   if [ ! -f "$MODULE/src/test/java/${CLS//.//}.java" ]; then
     echo "[$I/$N] $SHORT: bỏ qua (không có trong mã nguồn đang chạy)"
-    ROWS="$ROWS| $I | $SHORT | ⏭ bỏ qua | – | – |"$'\n'; continue
+    ROWS="$ROWS| $I | $SHORT | ⏭ bỏ qua | – | – |"$'\n'; echo "$I,$CLS,BO_QUA,0,$(( $(date +%s) - START ))" >> thu_tu_chay.csv; continue
   fi
   echo "::group::[$I/$N] $SHORT"
   T0=$(date +%s)
@@ -25,6 +25,8 @@ while read -r MODULE CLS; do
   echo "::endgroup::"
   echo "[$I/$N] $SHORT: $RES ($((T1-T0)) s, tính từ đầu: $((T1-START)) s)"
   ROWS="$ROWS| $I | $SHORT | $RES | $((T1-T0)) s | $((T1-START)) s |"$'\n'
+  [ "$RES" = "✅ PASS" ] && KQ=PASS || KQ=FAIL
+  echo "$I,$CLS,$KQ,$((T1-T0)),$((T1-START))" >> thu_tu_chay.csv
 done < "$LIST"
 TOTAL=$(( $(date +%s) - START ))
 {

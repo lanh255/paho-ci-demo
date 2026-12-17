@@ -98,7 +98,7 @@ jobs:
         run: python3 impact_aware_rts/tich_hop_ci/gom_ket_qua.py . ket_qua.csv
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: ket-qua-hien-tai, path: ket_qua.csv }
+        with: { name: ket-qua-hien-tai, path: "ket_qua.csv\nthu_tu_chay.csv" }
 
   che-do-nhanh:
     name: 3. Chế độ nhanh (chọn + xếp thứ tự)
@@ -126,7 +126,7 @@ jobs:
         run: python3 impact_aware_rts/tich_hop_ci/gom_ket_qua.py . ket_qua.csv
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: ket-qua-nhanh, path: ket_qua.csv }
+        with: { name: ket-qua-nhanh, path: "ket_qua.csv\nthu_tu_chay.csv" }
 
   che-do-day-du:
     name: 4. Chế độ đầy đủ (chạy đủ, xếp lại)
@@ -154,7 +154,7 @@ jobs:
         run: python3 impact_aware_rts/tich_hop_ci/gom_ket_qua.py . ket_qua.csv
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: ket-qua-day-du, path: ket_qua.csv }
+        with: { name: ket-qua-day-du, path: "ket_qua.csv\nthu_tu_chay.csv" }
 
   hoc-them:
     name: 5. Bộ não – học thêm kết quả thật
@@ -166,6 +166,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { pattern: ket-qua-*, path: kq }
+      - uses: actions/download-artifact@v4
+        with: { name: danh-sach, path: kq/danh-sach }
       - name: Ghi kết quả thật vào lịch sử, cập nhật đặc trưng cho commit sau
         env: { CHE_DO: "${{ needs.du-doan.outputs.che_do }}" }
         run: |
@@ -176,6 +178,13 @@ jobs:
           Write-Output "Hoc tu ket qua: $nguon"
           & $env:PY -W ignore "$env:CODE/bo_nao.py" hoc_them $env:WORK "${{ github.run_id }}" "kq/ket-qua-$nguon/ket_qua.csv" $ghi_chu
           if ($LASTEXITCODE) { exit 1 }
+      - name: Lưu số liệu đo thật của lần chạy này (đánh giá trực tiếp)
+        env: { NOI_DUNG: "${{ github.event.head_commit.message }}", CHE_DO: "${{ needs.du-doan.outputs.che_do }}" }
+        run: |
+          $d = "$env:WORK/danh_gia_truc_tiep/${{ github.run_id }}"
+          New-Item -ItemType Directory -Force $d | Out-Null
+          Copy-Item -Recurse -Force kq/* $d
+          @{ run_id = "${{ github.run_id }}"; commit = "${{ github.sha }}"; che_do = $env:CHE_DO; noi_dung = $env:NOI_DUNG } | ConvertTo-Json | Out-File -Encoding utf8 "$d/thong_tin.json"
       - name: Tạo lại trang mô phỏng (thêm mục Paho – vòng lặp CI thật)
         run: |
           Push-Location $env:DANH_GIA
