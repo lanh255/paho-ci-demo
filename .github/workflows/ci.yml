@@ -54,7 +54,8 @@ jobs:
           python3 impact_aware_rts/ci/select_tests.py fast "$CI_DATA" $CHANGED > selected.txt
           cat selected.txt
       - name: Chạy các test đã chọn theo thứ tự
-        run: bash impact_aware_rts/ci/run_tests.sh selected.txt "Chế độ nhanh: kết quả chạy các ca kiểm thử đã chọn"
+        run: |
+          bash impact_aware_rts/ci/run_tests.sh selected.txt "Chế độ nhanh: kết quả chạy các ca kiểm thử đã chọn"
 
   che-do-day-du:
     name: 3. Chế độ đầy đủ (chạy đủ, xếp lại)
@@ -79,4 +80,5 @@ jobs:
           python3 impact_aware_rts/ci/select_tests.py full "$CI_DATA" $CHANGED > ordered.txt
           cat ordered.txt
       - name: Chạy toàn bộ test theo thứ tự mới
-        run: bash impact_aware_rts/ci/run_tests.sh ordered.txt "Chế độ đầy đủ: kết quả chạy toàn bộ ca kiểm thử theo thứ tự mới"
+        run: |
+          bash impact_aware_rts/ci/run_tests.sh ordered.txt "Chế độ đầy đủ: kết quả chạy toàn bộ ca kiểm thử theo thứ tự mới"
