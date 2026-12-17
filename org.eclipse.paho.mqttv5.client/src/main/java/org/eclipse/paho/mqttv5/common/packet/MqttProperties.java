@@ -260,7 +260,7 @@ public class MqttProperties {
 			}
 
 			// Server Keep Alive
-			if (serverKeepAlive != null || validProperties.contains(SERVER_KEEP_ALIVE_IDENTIFIER)) {
+			if (serverKeepAlive != null && validProperties.contains(SERVER_KEEP_ALIVE_IDENTIFIER)) {
 				outputStream.write(SERVER_KEEP_ALIVE_IDENTIFIER);
 				outputStream.writeShort(serverKeepAlive);
 			}
