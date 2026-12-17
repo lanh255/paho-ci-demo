@@ -5,7 +5,7 @@ kèm hệ thống của đồ án *"Nghiên cứu và ứng dụng học máy ch
 
 Luồng: **Thay đổi mã nguồn → Phân tích ảnh hưởng → Lựa chọn ca kiểm thử → Xếp độ ưu tiên → Thực thi kiểm thử**
 
-Mỗi lần push, workflow `.github/workflows/ci.yml` chạy **ba job song song** trên cùng commit:
+Mỗi lần push, workflow `.github/workflows/so_sanh.yml` chạy **ba job song song** trên cùng commit:
 
 | Job | Làm gì |
 |---|---|
@@ -14,16 +14,16 @@ Mỗi lần push, workflow `.github/workflows/ci.yml` chạy **ba job song song*
 | 3. Chế độ đầy đủ | Chạy đủ mọi ca kiểm thử, theo cách xếp do ONLINE chọn (cách có APFDc tốt nhất ở các build trước) |
 
 Quy tắc chọn và xếp lấy trực tiếp từ code của hệ thống (`impact_aware_rts/rts_eval.py`, `ia_extensions.py`, `ia_prioritize.py`);
-`impact_aware_rts/ci/select_tests.py` chỉ tính các đặc trưng từ commit rồi gọi các hàm đó.
+`impact_aware_rts/tich_hop_ci/chon_test.py` chỉ tính các đặc trưng từ commit rồi gọi các hàm đó.
 Kết quả (thứ tự chạy, thời gian, lúc lỗi đầu tiên lộ ra) hiển thị ở trang tóm tắt của mỗi lần chạy trong tab **Actions**.
 
 **Giới hạn của bản demo:**
 - Quan hệ phụ thuộc (Understand), tỷ lệ lỗi gần đây, điểm Random Forest và cách xếp ONLINE được tính sẵn tại build 763199594
-  (`impact_aware_rts/ci/paho_763199594.json`), vì Understand không cài được trên máy chủ GitHub Actions.
+  (`impact_aware_rts/tich_hop_ci/paho_763199594.json`), vì Understand không cài được trên máy chủ GitHub Actions.
 - Các test cần TLS (BasicSSLTest, SSLSessionResumptionTest, TLSHostnameVerificationTest) được bỏ ở cả ba job vì broker trên máy CI không bật TLS.
 - Một số test gửi nhận nhiều tin nhắn (SendReceiveAsyncTest, OfflineBufferingTest) đôi khi lỗi ngẫu nhiên do môi trường.
 
-Mã nguồn hệ thống được cập nhật từ dự án đồ án bằng `impact_aware_rts/ci/sync_demo_repo.sh`.
+Mã nguồn hệ thống được cập nhật từ dự án đồ án bằng `impact_aware_rts/tich_hop_ci/cap_nhat_kho_demo.sh`.
 
 Lịch sử commit chính của kho:
 1. Mã nguồn Paho ngay trước build 763199594.

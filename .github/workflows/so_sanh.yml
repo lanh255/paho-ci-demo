@@ -1,5 +1,5 @@
 # Workflow GitHub Actions cua Impact-Aware RTS-TCP (ban mau cho du an Paho).
-# sync_demo_repo.sh chep file nay vao .github/workflows/ci.yml cua kho demo.
+# cap_nhat_kho_demo.sh chep file nay vao .github/workflows/so_sanh.yml cua kho demo.
 # Moi lan push, ba job chay song song tren cung mot commit:
 #   1. Quy trinh hien tai: chay toan bo ca kiem thu theo thu tu co dinh
 #   2. Che do nhanh: phan tich anh huong -> chon (IMP+REC) -> xep theo Random Forest -> chay
@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 env:
-  CI_DATA: impact_aware_rts/ci/paho_763199594.json
+  CI_DATA: impact_aware_rts/tich_hop_ci/paho_763199594.json
 
 jobs:
   hien-tai:
@@ -29,7 +29,7 @@ jobs:
       - name: Biên dịch (không tính vào thời gian test)
         run: mvn -B -q install -DskipTests
       - name: Chạy toàn bộ test
-        run: bash impact_aware_rts/ci/run_full.sh
+        run: bash impact_aware_rts/tich_hop_ci/chay_toan_bo.sh
 
   che-do-nhanh:
     name: 2. Chế độ nhanh (chọn + xếp thứ tự)
@@ -51,11 +51,11 @@ jobs:
       - name: Impact-Aware RTS-TCP – phân tích ảnh hưởng, chọn và xếp thứ tự
         run: |
           CHANGED=$(git diff --name-only HEAD~1 HEAD)
-          python3 impact_aware_rts/ci/select_tests.py fast "$CI_DATA" $CHANGED > selected.txt
+          python3 impact_aware_rts/tich_hop_ci/chon_test.py fast "$CI_DATA" $CHANGED > selected.txt
           cat selected.txt
       - name: Chạy các test đã chọn theo thứ tự
         run: |
-          bash impact_aware_rts/ci/run_tests.sh selected.txt "Chế độ nhanh: kết quả chạy các ca kiểm thử đã chọn"
+          bash impact_aware_rts/tich_hop_ci/chay_test.sh selected.txt "Chế độ nhanh: kết quả chạy các ca kiểm thử đã chọn"
 
   che-do-day-du:
     name: 3. Chế độ đầy đủ (chạy đủ, xếp lại)
@@ -77,8 +77,8 @@ jobs:
       - name: Impact-Aware RTS-TCP – chọn cách xếp (ONLINE) và xếp toàn bộ
         run: |
           CHANGED=$(git diff --name-only HEAD~1 HEAD)
-          python3 impact_aware_rts/ci/select_tests.py full "$CI_DATA" $CHANGED > ordered.txt
+          python3 impact_aware_rts/tich_hop_ci/chon_test.py full "$CI_DATA" $CHANGED > ordered.txt
           cat ordered.txt
       - name: Chạy toàn bộ test theo thứ tự mới
         run: |
-          bash impact_aware_rts/ci/run_tests.sh ordered.txt "Chế độ đầy đủ: kết quả chạy toàn bộ ca kiểm thử theo thứ tự mới"
+          bash impact_aware_rts/tich_hop_ci/chay_test.sh ordered.txt "Chế độ đầy đủ: kết quả chạy toàn bộ ca kiểm thử theo thứ tự mới"
