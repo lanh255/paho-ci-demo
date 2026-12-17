@@ -53,7 +53,7 @@ jobs:
         run: |
           $m = if ($env:NHAP) { $env:NHAP } elseif ($env:NOI_DUNG -match '\[day-du\]') { 'day-du' } elseif ($env:NOI_DUNG -match '\[nhanh\]') { 'nhanh' } else { 'ca-ba' }
           "che_do=$m" | Out-File -Append -Encoding ascii $env:GITHUB_OUTPUT
-          "## Chế độ chạy: **$m**" | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+          "## Che do chay: **$m**" | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
           Write-Output "Che do: $m"
       - name: Lấy đúng commit này về kho phân tích (không lấy commit sau nó)
         run: |
@@ -186,7 +186,9 @@ jobs:
           Copy-Item -Recurse -Force kq/* $d
           @{ run_id = "${{ github.run_id }}"; commit = "${{ github.sha }}"; che_do = $env:CHE_DO; noi_dung = $env:NOI_DUNG } | ConvertTo-Json | Out-File -Encoding utf8 "$d/thong_tin.json"
       - name: Tạo lại trang mô phỏng (thêm mục Paho – vòng lặp CI thật)
+        # PowerShell 5.1 doc file lenh khong co BOM theo ma ANSI -> chu co dau phai di qua bien moi truong
+        env: { NHAN: "Paho – vòng lặp CI thật" }
         run: |
           Push-Location $env:DANH_GIA
-          & $env:PY -W ignore tao_trang_demo.py (Get-ChildItem tcp_ci_models -Directory -Filter "*@*").FullName "Paho – vòng lặp CI thật=$env:WORK/dac_trung_mo_hinh#1000000000"
+          & $env:PY -W ignore tao_trang_demo.py (Get-ChildItem tcp_ci_models -Directory -Filter "*@*").FullName "$($env:NHAN)=$env:WORK/dac_trung_mo_hinh#1000000000"
           Pop-Location
