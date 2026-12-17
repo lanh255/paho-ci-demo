@@ -1,21 +1,31 @@
 # Demo GitHub Actions: Impact-Aware RTS-TCP trên Paho
 
 Kho này là bản sao mã nguồn **Eclipse Paho Java** (giấy phép EPL 2.0 / EDL 1.0, xem `LICENSE`, `epl-v20`, `edl-v10`)
-dùng để minh hoạ đồ án *"Nghiên cứu và ứng dụng học máy cho bài toán xếp độ ưu tiên cho các ca kiểm thử trong ngữ cảnh tích hợp liên tục"*.
+kèm hệ thống của đồ án *"Nghiên cứu và ứng dụng học máy cho bài toán xếp độ ưu tiên cho các ca kiểm thử trong ngữ cảnh tích hợp liên tục"*.
 
-Mỗi lần push, workflow `.github/workflows/ci.yml` chạy **hai job song song** để so sánh:
+Luồng: **Thay đổi mã nguồn → Phân tích ảnh hưởng → Lựa chọn ca kiểm thử → Xếp độ ưu tiên → Thực thi kiểm thử**
+
+Mỗi lần push, workflow `.github/workflows/ci.yml` chạy **ba job song song** trên cùng commit:
 
 | Job | Làm gì |
 |---|---|
-| 1. Chạy toàn bộ test | Như CI gốc của Paho: chạy hết test của mqttv3 và mqttv5 |
-| 2. Impact-Aware RTS-TCP | Lấy file bị sửa (`git diff`) → tìm file bị ảnh hưởng → chọn test liên quan hoặc vừa lỗi gần đây → xếp theo điểm Random Forest → chỉ chạy các test đó theo thứ tự |
+| 1. Quy trình hiện tại | Như CI gốc của Paho: chạy toàn bộ ca kiểm thử theo thứ tự cố định |
+| 2. Chế độ nhanh | `git diff` lấy file bị sửa → tìm file bị ảnh hưởng → chọn ca liên quan hoặc vừa lỗi gần đây (IMP+REC) → xếp theo điểm Random Forest → chỉ chạy các ca đó |
+| 3. Chế độ đầy đủ | Chạy đủ mọi ca kiểm thử, theo cách xếp do ONLINE chọn (cách có APFDc tốt nhất ở các build trước) |
 
-Kết quả (số test được chọn, thứ tự, thời gian, lúc lỗi đầu tiên lộ ra) hiển thị ở trang tóm tắt của mỗi lần chạy trong tab **Actions**.
+Quy tắc chọn và xếp lấy trực tiếp từ code của hệ thống (`impact_aware_rts/rts_eval.py`, `ia_extensions.py`, `ia_prioritize.py`);
+`impact_aware_rts/ci/select_tests.py` chỉ tính các đặc trưng từ commit rồi gọi các hàm đó.
+Kết quả (thứ tự chạy, thời gian, lúc lỗi đầu tiên lộ ra) hiển thị ở trang tóm tắt của mỗi lần chạy trong tab **Actions**.
 
-**Giới hạn của bản demo:** các test cần TLS (BasicSSLTest, SSLSessionResumptionTest, TLSHostnameVerificationTest) được bỏ ở cả hai job vì broker trên máy CI không bật TLS; một số test gửi nhận nhiều tin nhắn (SendReceiveAsyncTest, OfflineBufferingTest) đôi khi lỗi ngẫu nhiên do môi trường. Ngoài ra, quan hệ phụ thuộc (Understand), tỷ lệ lỗi gần đây và điểm Random Forest được tính sẵn tại build 763199594
-(`impact_aware_rts/paho_763199594.json`), vì công cụ Understand không cài được trên máy chủ GitHub Actions.
+**Giới hạn của bản demo:**
+- Quan hệ phụ thuộc (Understand), tỷ lệ lỗi gần đây, điểm Random Forest và cách xếp ONLINE được tính sẵn tại build 763199594
+  (`impact_aware_rts/ci/paho_763199594.json`), vì Understand không cài được trên máy chủ GitHub Actions.
+- Các test cần TLS (BasicSSLTest, SSLSessionResumptionTest, TLSHostnameVerificationTest) được bỏ ở cả ba job vì broker trên máy CI không bật TLS.
+- Một số test gửi nhận nhiều tin nhắn (SendReceiveAsyncTest, OfflineBufferingTest) đôi khi lỗi ngẫu nhiên do môi trường.
 
-Lịch sử commit của kho:
-1. Mã nguồn Paho ngay trước build 763199594 + workflow demo.
+Mã nguồn hệ thống được cập nhật từ dự án đồ án bằng `impact_aware_rts/ci/sync_demo_repo.sh`.
+
+Lịch sử commit chính của kho:
+1. Mã nguồn Paho ngay trước build 763199594.
 2. Đúng thay đổi của build 763199594 (sửa `MqttWireMessage.java`, `MqttDataTypesTest.java`).
-3. Một lỗi được cố ý đưa vào `MqttWireMessage.java` để quan sát lỗi được phát hiện sớm đến đâu.
+3. Một lỗi được cố ý đưa vào `MqttWireMessage.java` để quan sát lỗi được phát hiện sớm đến đâu ở mỗi job.
