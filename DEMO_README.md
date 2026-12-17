@@ -12,8 +12,7 @@ Mỗi lần push, workflow `.github/workflows/ci.yml` chạy **hai job song song
 
 Kết quả (số test được chọn, thứ tự, thời gian, lúc lỗi đầu tiên lộ ra) hiển thị ở trang tóm tắt của mỗi lần chạy trong tab **Actions**.
 
-**Giới hạn của bản demo:** các test cần TLS (BasicSSLTest, SSLSessionResumptionTest, TLSHostnameVerificationTest) được bỏ ở cả hai job vì broker trên máy CI không bật TLS; một số test gửi nhận nhiều tin nhắn (SendReceiveAsyncTest, OfflineBufferingTest) đôi khi lỗi ngẫu nhiên do môi trường.
- quan hệ phụ thuộc (Understand), tỷ lệ lỗi gần đây và điểm Random Forest được tính sẵn tại build 763199594
+**Giới hạn của bản demo:** các test cần TLS (BasicSSLTest, SSLSessionResumptionTest, TLSHostnameVerificationTest) được bỏ ở cả hai job vì broker trên máy CI không bật TLS; một số test gửi nhận nhiều tin nhắn (SendReceiveAsyncTest, OfflineBufferingTest) đôi khi lỗi ngẫu nhiên do môi trường. Ngoài ra, quan hệ phụ thuộc (Understand), tỷ lệ lỗi gần đây và điểm Random Forest được tính sẵn tại build 763199594
 (`impact_aware_rts/paho_763199594.json`), vì công cụ Understand không cài được trên máy chủ GitHub Actions.
 
 Lịch sử commit của kho:
