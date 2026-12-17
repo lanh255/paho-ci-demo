@@ -1,0 +1,139 @@
+# Vong lap khep kin cua Impact-Aware RTS-TCP tren nhanh vong-lap cua kho demo Paho.
+# sync_demo_repo.sh chep file nay vao .github/workflows/vong_lap.yml cua kho demo.
+#
+#   1. du-doan   (may co Understand, self-hosted): chi biet cac build truoc ->
+#                Understand + dac trung TCP-CI + Random Forest -> chon va xep ca kiem thu
+#   2-4.         (may GitHub): chay test cua ba quy trinh tren cung commit
+#   5. hoc-them  (self-hosted): ghi ket qua that vao lich su -> commit sau dung lich su moi
+#
+# Chi chay khi co push len nhanh vong-lap (khong chay cho pull request tu ben ngoai),
+# va moi lan chi mot vong (concurrency) de lich su luon theo dung thu tu thoi gian.
+name: Vòng lặp Impact-Aware RTS-TCP
+
+on:
+  push:
+    branches: [vong-lap]
+
+concurrency:
+  group: vong-lap
+  cancel-in-progress: false
+
+env:
+  WORK: E:/DATN/ci_loop
+  HE_THONG: E:/DATN/DATN-Impact-Aware-RTS-TCP/impact_aware_rts
+  PY: E:/DATN/DATN-Impact-Aware-RTS-TCP/tcp_ci_baseline/.venv/Scripts/python.exe
+  PYTHONUTF8: "1"   # tieng Viet trong log/bang tom tat tren Windows
+
+jobs:
+  du-doan:
+    name: 1. Bộ não – dự đoán (máy có Understand)
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 60
+    defaults: { run: { shell: powershell } }
+    steps:
+      - name: Lấy đúng commit này về kho phân tích (không lấy commit sau nó)
+        run: |
+          git -C "$env:WORK/repo" fetch -q "https://github.com/${{ github.repository }}" "+${{ github.sha }}:refs/heads/vong-lap"
+          if ($LASTEXITCODE) { exit 1 }
+          git -C "$env:WORK/repo" diff --name-only "${{ github.sha }}^" "${{ github.sha }}" | Out-File -Encoding ascii changed.txt
+          Get-Content changed.txt
+      - name: Understand + đặc trưng TCP-CI + Random Forest (chỉ học từ build trước)
+        env: { THOI_DIEM: "${{ github.event.head_commit.timestamp }}" }
+        run: |
+          & $env:PY -W ignore "$env:HE_THONG/ci/vong_lap.py" du_doan $env:WORK "${{ github.sha }}" "${{ github.run_id }}" $env:THOI_DIEM du_lieu.json
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Chọn (chế độ nhanh) và xếp (chế độ đầy đủ)
+        run: |
+          $c = Get-Content changed.txt
+          & $env:PY "$env:HE_THONG/ci/select_tests.py" fast du_lieu.json @c | Out-File -Encoding ascii selected.txt
+          & $env:PY "$env:HE_THONG/ci/select_tests.py" full du_lieu.json @c | Out-File -Encoding ascii ordered.txt
+          Get-Content selected.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: danh-sach, path: "selected.txt\nordered.txt\ndu_lieu.json" }
+
+  hien-tai:
+    name: 2. Quy trình hiện tại (chạy toàn bộ)
+    needs: du-doan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '8', cache: maven }
+      - name: Bật máy chủ MQTT (broker)
+        run: bash start-broker.sh && sleep 5
+      - name: Bỏ các test cần TLS (broker trên máy CI không bật TLS)
+        run: find . -path '*src/test*' \( -name '*SSL*Test.java' -o -name 'TLSHostnameVerificationTest.java' \) -print -delete
+      - name: Biên dịch (không tính vào thời gian test)
+        run: mvn -B -q install -DskipTests
+      - name: Chạy toàn bộ test
+        run: bash impact_aware_rts/ci/run_full.sh
+      - name: Gom kết quả từng ca kiểm thử (gửi về cho bộ não)
+        if: always()
+        run: python3 impact_aware_rts/ci/surefire_csv.py . ket_qua.csv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ket-qua, path: ket_qua.csv }
+
+  che-do-nhanh:
+    name: 3. Chế độ nhanh (chọn + xếp thứ tự)
+    needs: du-doan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with: { name: danh-sach }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '8', cache: maven }
+      - name: Bật máy chủ MQTT (broker)
+        run: bash start-broker.sh && sleep 5
+      - name: Bỏ các test cần TLS (broker trên máy CI không bật TLS)
+        run: find . -path '*src/test*' \( -name '*SSL*Test.java' -o -name 'TLSHostnameVerificationTest.java' \) -print -delete
+      - name: Biên dịch (không tính vào thời gian test)
+        run: mvn -B -q install -DskipTests
+      - name: Chạy các test đã chọn theo thứ tự
+        run: |
+          bash impact_aware_rts/ci/run_tests.sh selected.txt "Chế độ nhanh: kết quả chạy các ca kiểm thử đã chọn"
+
+  che-do-day-du:
+    name: 4. Chế độ đầy đủ (chạy đủ, xếp lại)
+    needs: du-doan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with: { name: danh-sach }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '8', cache: maven }
+      - name: Bật máy chủ MQTT (broker)
+        run: bash start-broker.sh && sleep 5
+      - name: Bỏ các test cần TLS (broker trên máy CI không bật TLS)
+        run: find . -path '*src/test*' \( -name '*SSL*Test.java' -o -name 'TLSHostnameVerificationTest.java' \) -print -delete
+      - name: Biên dịch (không tính vào thời gian test)
+        run: mvn -B -q install -DskipTests
+      - name: Chạy toàn bộ test theo thứ tự mới
+        run: |
+          bash impact_aware_rts/ci/run_tests.sh ordered.txt "Chế độ đầy đủ: kết quả chạy toàn bộ ca kiểm thử theo thứ tự mới"
+
+  hoc-them:
+    name: 5. Bộ não – học thêm kết quả thật
+    needs: [hien-tai, che-do-nhanh, che-do-day-du]
+    if: ${{ !cancelled() && needs.hien-tai.result != 'skipped' }}
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 30
+    defaults: { run: { shell: powershell } }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: ket-qua }
+      - name: Ghi kết quả thật vào lịch sử, cập nhật đặc trưng cho commit sau
+        env: { GHI_CHU: "${{ github.event.head_commit.message }}" }
+        run: |
+          & $env:PY -W ignore "$env:HE_THONG/ci/vong_lap.py" hoc_them $env:WORK "${{ github.run_id }}" ket_qua.csv $env:GHI_CHU
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Tạo lại trang mô phỏng (thêm mục Paho – vòng lặp CI thật)
+        run: |
+          Push-Location $env:HE_THONG
+          & $env:PY -W ignore ci_demo.py (Get-ChildItem ../tcp_ci_models -Directory -Filter "*@*").FullName "Paho – vòng lặp CI thật=$env:WORK/out#1000000000"
+          Pop-Location
