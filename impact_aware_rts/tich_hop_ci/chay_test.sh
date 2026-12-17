@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Chay lan luot cac ca kiem thu theo dung thu tu he thong dua ra, ghi lai thoi diem loi dau tien.
-# Cach dung: bash run_tests.sh <danh_sach.txt> "<tieu de>"
-#   danh_sach.txt: moi dong "<module> <ten_lop_day_du>" (dau ra cua select_tests.py)
+# Cach dung: bash chay_test.sh <danh_sach.txt> "<tieu de>"
+#   danh_sach.txt: moi dong "<module> <ten_lop_day_du>" (dau ra cua chon_test.py)
 set -u
 LIST="$1"; TITLE="${2:-Kết quả chạy ca kiểm thử}"
 START=$(date +%s); FIRST_FAIL=""; STATUS=0; I=0; ROWS=""

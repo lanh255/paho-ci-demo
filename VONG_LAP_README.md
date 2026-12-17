@@ -17,3 +17,6 @@ Bộ não (Understand, TCP-CI, Random Forest, `rts_eval.py`, `ia_extensions.py`)
 nhánh này chỉ chứa các script chạy test cần cho máy GitHub.
 
 Giới hạn: các test cần TLS được bỏ vì broker trên máy CI không bật TLS; một số test gửi nhận nhiều tin nhắn đôi khi lỗi ngẫu nhiên do môi trường.
+
+Chọn chế độ: mặc định chạy cả ba để so sánh (`ca-ba`); ghi `[nhanh]` hoặc `[day-du]` trong nội dung commit,
+hoặc bấm **Run workflow** trên tab Actions và chọn trong danh sách.

@@ -1,5 +1,5 @@
 # Vong lap khep kin cua Impact-Aware RTS-TCP tren nhanh vong-lap cua kho demo Paho.
-# sync_demo_repo.sh chep file nay vao .github/workflows/vong_lap.yml cua kho demo.
+# cap_nhat_kho_demo.sh chep file nay vao .github/workflows/vong_lap.yml cua kho demo.
 #
 #   1. du-doan   (may co Understand, self-hosted): chi biet cac build truoc ->
 #                Understand + dac trung TCP-CI + Random Forest -> chon va xep ca kiem thu
@@ -30,7 +30,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  WORK: E:/DATN/ci_loop
+  WORK: E:/DATN/vong_lap
   HE_THONG: E:/DATN/DATN-Impact-Aware-RTS-TCP/impact_aware_rts
   PY: E:/DATN/DATN-Impact-Aware-RTS-TCP/tcp_ci_baseline/.venv/Scripts/python.exe
   PYTHONUTF8: "1"   # tieng Viet trong log/bang tom tat tren Windows
@@ -56,20 +56,20 @@ jobs:
           Write-Output "Che do: $m"
       - name: Lấy đúng commit này về kho phân tích (không lấy commit sau nó)
         run: |
-          git -C "$env:WORK/repo" fetch -q "https://github.com/${{ github.repository }}" "+${{ github.sha }}:refs/heads/vong-lap"
+          git -C "$env:WORK/kho_phan_tich" fetch -q "https://github.com/${{ github.repository }}" "+${{ github.sha }}:refs/heads/vong-lap"
           if ($LASTEXITCODE) { exit 1 }
-          git -C "$env:WORK/repo" diff --name-only "${{ github.sha }}^" "${{ github.sha }}" | Out-File -Encoding ascii changed.txt
+          git -C "$env:WORK/kho_phan_tich" diff --name-only "${{ github.sha }}^" "${{ github.sha }}" | Out-File -Encoding ascii changed.txt
           Get-Content changed.txt
       - name: Understand + đặc trưng TCP-CI + Random Forest (chỉ học từ build trước)
         run: |
-          $env:THOI_DIEM = git -C "$env:WORK/repo" log -1 --format=%cI "${{ github.sha }}"
-          & $env:PY -W ignore "$env:HE_THONG/ci/vong_lap.py" du_doan $env:WORK "${{ github.sha }}" "${{ github.run_id }}" $env:THOI_DIEM du_lieu.json
+          $env:THOI_DIEM = git -C "$env:WORK/kho_phan_tich" log -1 --format=%cI "${{ github.sha }}"
+          & $env:PY -W ignore "$env:HE_THONG/tich_hop_ci/bo_nao.py" du_doan $env:WORK "${{ github.sha }}" "${{ github.run_id }}" $env:THOI_DIEM du_lieu.json
           if ($LASTEXITCODE) { exit 1 }
       - name: Chọn (chế độ nhanh) và xếp (chế độ đầy đủ)
         run: |
           $c = Get-Content changed.txt
-          & $env:PY "$env:HE_THONG/ci/select_tests.py" fast du_lieu.json @c | Out-File -Encoding ascii selected.txt
-          & $env:PY "$env:HE_THONG/ci/select_tests.py" full du_lieu.json @c | Out-File -Encoding ascii ordered.txt
+          & $env:PY "$env:HE_THONG/tich_hop_ci/chon_test.py" fast du_lieu.json @c | Out-File -Encoding ascii selected.txt
+          & $env:PY "$env:HE_THONG/tich_hop_ci/chon_test.py" full du_lieu.json @c | Out-File -Encoding ascii ordered.txt
           Get-Content selected.txt
       - uses: actions/upload-artifact@v4
         with: { name: danh-sach, path: "selected.txt\nordered.txt\ndu_lieu.json" }
@@ -91,10 +91,10 @@ jobs:
       - name: Biên dịch (không tính vào thời gian test)
         run: mvn -B -q install -DskipTests
       - name: Chạy toàn bộ test
-        run: bash impact_aware_rts/ci/run_full.sh
+        run: bash impact_aware_rts/tich_hop_ci/chay_toan_bo.sh
       - name: Gom kết quả từng ca kiểm thử (gửi về cho bộ não)
         if: always()
-        run: python3 impact_aware_rts/ci/surefire_csv.py . ket_qua.csv
+        run: python3 impact_aware_rts/tich_hop_ci/gom_ket_qua.py . ket_qua.csv
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: ket-qua-hien-tai, path: ket_qua.csv }
@@ -119,10 +119,10 @@ jobs:
         run: mvn -B -q install -DskipTests
       - name: Chạy các test đã chọn theo thứ tự
         run: |
-          bash impact_aware_rts/ci/run_tests.sh selected.txt "Chế độ nhanh: kết quả chạy các ca kiểm thử đã chọn"
+          bash impact_aware_rts/tich_hop_ci/chay_test.sh selected.txt "Chế độ nhanh: kết quả chạy các ca kiểm thử đã chọn"
       - name: Gom kết quả từng ca kiểm thử (gửi về cho bộ não)
         if: always()
-        run: python3 impact_aware_rts/ci/surefire_csv.py . ket_qua.csv
+        run: python3 impact_aware_rts/tich_hop_ci/gom_ket_qua.py . ket_qua.csv
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: ket-qua-nhanh, path: ket_qua.csv }
@@ -147,10 +147,10 @@ jobs:
         run: mvn -B -q install -DskipTests
       - name: Chạy toàn bộ test theo thứ tự mới
         run: |
-          bash impact_aware_rts/ci/run_tests.sh ordered.txt "Chế độ đầy đủ: kết quả chạy toàn bộ ca kiểm thử theo thứ tự mới"
+          bash impact_aware_rts/tich_hop_ci/chay_test.sh ordered.txt "Chế độ đầy đủ: kết quả chạy toàn bộ ca kiểm thử theo thứ tự mới"
       - name: Gom kết quả từng ca kiểm thử (gửi về cho bộ não)
         if: always()
-        run: python3 impact_aware_rts/ci/surefire_csv.py . ket_qua.csv
+        run: python3 impact_aware_rts/tich_hop_ci/gom_ket_qua.py . ket_qua.csv
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: ket-qua-day-du, path: ket_qua.csv }
@@ -171,12 +171,12 @@ jobs:
           # lay ket qua day du nhat: hien tai > day du (deu du test) > nhanh (chi test da chon)
           $nguon = @('hien-tai', 'day-du', 'nhanh') | Where-Object { Test-Path "kq/ket-qua-$_/ket_qua.csv" } | Select-Object -First 1
           if (-not $nguon) { Write-Output "Khong co ket qua test nao de hoc"; exit 1 }
-          $ghi_chu = "[$env:CHE_DO] " + (git -C "$env:WORK/repo" log -1 --format=%s "${{ github.sha }}")
+          $ghi_chu = "[$env:CHE_DO] " + (git -C "$env:WORK/kho_phan_tich" log -1 --format=%s "${{ github.sha }}")
           Write-Output "Hoc tu ket qua: $nguon"
-          & $env:PY -W ignore "$env:HE_THONG/ci/vong_lap.py" hoc_them $env:WORK "${{ github.run_id }}" "kq/ket-qua-$nguon/ket_qua.csv" $ghi_chu
+          & $env:PY -W ignore "$env:HE_THONG/tich_hop_ci/bo_nao.py" hoc_them $env:WORK "${{ github.run_id }}" "kq/ket-qua-$nguon/ket_qua.csv" $ghi_chu
           if ($LASTEXITCODE) { exit 1 }
       - name: Tạo lại trang mô phỏng (thêm mục Paho – vòng lặp CI thật)
         run: |
           Push-Location $env:HE_THONG
-          & $env:PY -W ignore ci_demo.py (Get-ChildItem ../tcp_ci_models -Directory -Filter "*@*").FullName "Paho – vòng lặp CI thật=$env:WORK/out#1000000000"
+          & $env:PY -W ignore tao_trang_demo.py (Get-ChildItem ../tcp_ci_models -Directory -Filter "*@*").FullName "Paho – vòng lặp CI thật=$env:WORK/dac_trung_mo_hinh#1000000000"
           Pop-Location
