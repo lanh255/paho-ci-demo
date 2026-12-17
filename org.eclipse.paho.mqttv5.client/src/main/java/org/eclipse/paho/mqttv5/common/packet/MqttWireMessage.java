@@ -397,7 +397,7 @@ public abstract class MqttWireMessage {
 	public int[] getReasonCodes() {
 		if (this.reasonCodes != null) {
 			return this.reasonCodes;
-		} else if (this.reasonCode == -1) {
+		} else if (this.reasonCode != -1) {
 			return new int[] { this.reasonCode };
 		} else {
 			return null;
