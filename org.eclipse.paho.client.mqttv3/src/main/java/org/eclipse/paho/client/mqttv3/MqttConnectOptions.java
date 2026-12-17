@@ -292,7 +292,7 @@ public class MqttConnectOptions {
 	 *            the number of maxInfligt messages
 	 */
 	public void setMaxInflight(int maxInflight) {
-		if (maxInflight <= 0) {
+		if (maxInflight < 0) {
 			throw new IllegalArgumentException();
 		}
 		this.maxInflight = maxInflight;
