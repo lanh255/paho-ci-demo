@@ -30,7 +30,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  WORK: E:/DATN/vong_lap
+  WORK: E:/DATN/du_lieu_vong_lap_ci
   HE_THONG: E:/DATN/DATN-Impact-Aware-RTS-TCP/impact_aware_rts
   PY: E:/DATN/DATN-Impact-Aware-RTS-TCP/tcp_ci_baseline/.venv/Scripts/python.exe
   PYTHONUTF8: "1"   # tieng Viet trong log/bang tom tat tren Windows
