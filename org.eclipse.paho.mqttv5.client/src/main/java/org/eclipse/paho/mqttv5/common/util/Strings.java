@@ -82,7 +82,7 @@ public final class Strings {
 							// missing low surrogate, fine, like String.indexOf(String)
 							return true;
 						}
-						if (i < csLast && searchChars[j + 1] != cs.charAt(i + 1)) {
+						if (i < csLast && searchChars[j + 1] == cs.charAt(i + 1)) {
 							return true;
 						}
 					}

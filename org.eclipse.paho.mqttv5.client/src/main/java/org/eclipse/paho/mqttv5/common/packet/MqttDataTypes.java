@@ -44,7 +44,7 @@ public class MqttDataTypes {
 	}
 
 	public static void validateVariableByteInt(int value) throws IllegalArgumentException {
-		if (value >= 0 && value <= VARIABLE_BYTE_INT_MAX) {
+		if (value > 0 && value <= VARIABLE_BYTE_INT_MAX) {
 			return;
 		} else {
 			throw new IllegalArgumentException("This property must be a number between 0 and " + VARIABLE_BYTE_INT_MAX);
