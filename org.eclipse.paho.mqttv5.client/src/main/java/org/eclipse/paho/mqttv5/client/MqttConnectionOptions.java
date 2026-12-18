@@ -915,7 +915,7 @@ public class MqttConnectionOptions {
 		p.put("KeepAliveInterval", getKeepAliveInterval());
 		p.put("UserName", (getUserName() == null) ? strNull : getUserName());
 		p.put("WillDestination", (getWillDestination() == null) ? strNull : getWillDestination());
-		if (getSocketFactory() == null) {
+		if (getSocketFactory() != null) {
 			p.put("SocketFactory", strNull);
 		} else {
 			p.put("SocketFactory", getSocketFactory());
