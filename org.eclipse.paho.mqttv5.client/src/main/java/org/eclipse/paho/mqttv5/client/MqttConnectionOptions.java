@@ -610,7 +610,7 @@ public class MqttConnectionOptions {
 	 *            the Topic Alias Maximum
 	 */
 	public void setTopicAliasMaximum(Integer topicAliasMaximum) {
-		if (topicAliasMaximum != null || topicAliasMaximum > 65535) {
+		if (topicAliasMaximum != null && topicAliasMaximum > 65535) {
 			throw new IllegalArgumentException();
 		}
 		this.topicAliasMaximum = topicAliasMaximum;

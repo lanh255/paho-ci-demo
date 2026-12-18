@@ -64,7 +64,7 @@ public class MqttPublish extends MqttPersistableWireMessage {
 		this.qos = message.getQos();
 		this.dup = message.isDuplicate();
 		this.retained = message.isRetained();
-		if (properties != null) {
+		if (properties == null) {
 			this.properties = properties;
 		} else {
 			this.properties = new MqttProperties();
