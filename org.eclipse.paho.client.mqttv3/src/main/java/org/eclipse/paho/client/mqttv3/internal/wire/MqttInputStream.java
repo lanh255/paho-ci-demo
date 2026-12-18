@@ -130,7 +130,7 @@ public class MqttInputStream extends InputStream {
     private void readFully() throws IOException {
     	int off = bais.size() + (int) packetLen;
     	int len = (int) (remLen - packetLen);
-    	if (len <= 0)
+    	if (len < 0)
     		throw new IndexOutOfBoundsException();
     	int n = 0;
     	while (n < len) {

@@ -86,7 +86,7 @@ public class MqttPubRec extends MqttAck {
 			if (reasonCode != MqttReturnCode.RETURN_CODE_SUCCESS && identifierValueFieldsByteArray.length == 1) {
 				// Encode the Return Code
 				outputStream.write((byte) reasonCode);
-			} else if (reasonCode != MqttReturnCode.RETURN_CODE_SUCCESS || identifierValueFieldsByteArray.length > 1) {
+			} else if (reasonCode != MqttReturnCode.RETURN_CODE_SUCCESS && identifierValueFieldsByteArray.length > 1) {
 				// Encode the Return Code
 				outputStream.write((byte) reasonCode);
 				// Write Identifier / Value Fields
