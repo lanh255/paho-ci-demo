@@ -89,11 +89,13 @@ jobs:
         run: bash start-broker.sh && sleep 5
       - name: Bỏ các test cần TLS (broker trên máy CI không bật TLS)
         run: find . -path '*src/test*' \( -name '*SSL*Test.java' -o -name 'TLSHostnameVerificationTest.java' \) -print -delete
-      - name: Giữ đủ hai module test trong bản build (một số commit gốc tạm bỏ chúng)
+      - name: Giữ cấu hình build chạy được (một số commit gốc tạm làm hỏng)
         run: |
           for m in org.eclipse.paho.client.mqttv3.test org.eclipse.paho.mqttv5.client.test; do
             grep -q "<module>$m</module>" pom.xml || sed -i "0,/<modules>/s||<modules>\n        <module>$m</module>|" pom.xml
           done
+          # commit goc khai bao maven-compiler-plugin 2.7.1 (khong ton tai); Paho tu sua thanh 3.8.1 o commit 0b50a84e
+          sed -i 's|<version>2.7.1</version>|<version>3.8.1</version>|' pom.xml
       - name: Biên dịch (không tính vào thời gian test)
         run: mvn -B -q install -DskipTests
       - name: Chạy toàn bộ test
@@ -121,11 +123,13 @@ jobs:
         run: bash start-broker.sh && sleep 5
       - name: Bỏ các test cần TLS (broker trên máy CI không bật TLS)
         run: find . -path '*src/test*' \( -name '*SSL*Test.java' -o -name 'TLSHostnameVerificationTest.java' \) -print -delete
-      - name: Giữ đủ hai module test trong bản build (một số commit gốc tạm bỏ chúng)
+      - name: Giữ cấu hình build chạy được (một số commit gốc tạm làm hỏng)
         run: |
           for m in org.eclipse.paho.client.mqttv3.test org.eclipse.paho.mqttv5.client.test; do
             grep -q "<module>$m</module>" pom.xml || sed -i "0,/<modules>/s||<modules>\n        <module>$m</module>|" pom.xml
           done
+          # commit goc khai bao maven-compiler-plugin 2.7.1 (khong ton tai); Paho tu sua thanh 3.8.1 o commit 0b50a84e
+          sed -i 's|<version>2.7.1</version>|<version>3.8.1</version>|' pom.xml
       - name: Biên dịch (không tính vào thời gian test)
         run: mvn -B -q install -DskipTests
       - name: Chạy các test đã chọn theo thứ tự
@@ -154,11 +158,13 @@ jobs:
         run: bash start-broker.sh && sleep 5
       - name: Bỏ các test cần TLS (broker trên máy CI không bật TLS)
         run: find . -path '*src/test*' \( -name '*SSL*Test.java' -o -name 'TLSHostnameVerificationTest.java' \) -print -delete
-      - name: Giữ đủ hai module test trong bản build (một số commit gốc tạm bỏ chúng)
+      - name: Giữ cấu hình build chạy được (một số commit gốc tạm làm hỏng)
         run: |
           for m in org.eclipse.paho.client.mqttv3.test org.eclipse.paho.mqttv5.client.test; do
             grep -q "<module>$m</module>" pom.xml || sed -i "0,/<modules>/s||<modules>\n        <module>$m</module>|" pom.xml
           done
+          # commit goc khai bao maven-compiler-plugin 2.7.1 (khong ton tai); Paho tu sua thanh 3.8.1 o commit 0b50a84e
+          sed -i 's|<version>2.7.1</version>|<version>3.8.1</version>|' pom.xml
       - name: Biên dịch (không tính vào thời gian test)
         run: mvn -B -q install -DskipTests
       - name: Chạy toàn bộ test theo thứ tự mới
