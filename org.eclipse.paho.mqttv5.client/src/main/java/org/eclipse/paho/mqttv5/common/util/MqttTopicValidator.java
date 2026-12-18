@@ -192,7 +192,7 @@ public class MqttTopicValidator {
 			topicPos++;
 		}
 
-		if ((topicPos == topicLen) || (filterPos == filterLen)) {
+		if ((topicPos == topicLen) && (filterPos == filterLen)) {
 			return true;
 		} else {
 			/*
