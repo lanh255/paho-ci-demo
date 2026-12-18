@@ -5,21 +5,38 @@ START=$(date +%s)
 FIRST_FAIL=""
 STATUS=0
 rm -f /tmp/first_fail; echo "thu_tu,ca_kiem_thu,ket_qua,thoi_gian,tinh_tu_dau" > thu_tu_chay.csv
+TREO=300   # qua 300 s khong co dong log nao: coi ca kiem thu dang chay la treo (tinh la loi), dung module
 for MODS in "org.eclipse.paho.client.mqttv3,org.eclipse.paho.client.mqttv3.test" \
             "org.eclipse.paho.mqttv5.client,org.eclipse.paho.mqttv5.client.test"; do
-  mvn -B --projects "$MODS" test 2>&1 | while IFS= read -r line; do
-    echo "$line"
-    # moi lop kiem thu chay xong: "Tests run: n, Failures: f, Errors: e, ..., Time elapsed: t s - in <lop>"
-    if [[ "$line" =~ Tests\ run:\ [0-9]+,\ Failures:\ ([0-9]+),\ Errors:\ ([0-9]+).*Time\ elapsed:\ ([0-9.,]+).*\ in\ ([A-Za-z0-9_.$]+) ]]; then
-      KQ=PASS; { [ "${BASH_REMATCH[1]}" != 0 ] || [ "${BASH_REMATCH[2]}" != 0 ]; } && KQ=FAIL
-      N=$(wc -l < thu_tu_chay.csv)
-      echo "$N,${BASH_REMATCH[4]},$KQ,${BASH_REMATCH[3]//,/},$(( $(date +%s) - START ))" >> thu_tu_chay.csv
-    fi
-    if [[ "$line" == *"<<< FAILURE!"* ]] && [ ! -f /tmp/first_fail ]; then
-      echo "$(( $(date +%s) - START )) $(echo "$line" | sed -E 's/.* in ([^ ]+).*/\1/')" > /tmp/first_fail
+  coproc MVN { exec mvn -B --projects "$MODS" test 2>&1; }
+  MPID=$MVN_PID; exec {FD}<&"${MVN[0]}"; CUR=""
+  while true; do
+    if IFS= read -r -t "$TREO" -u "$FD" line; then
+      echo "$line"
+      [[ "$line" =~ Running\ ([A-Za-z0-9_.$]+) ]] && CUR="${BASH_REMATCH[1]}"
+      # moi lop kiem thu chay xong: "Tests run: n, Failures: f, Errors: e, ..., Time elapsed: t s - in <lop>"
+      if [[ "$line" =~ Tests\ run:\ [0-9]+,\ Failures:\ ([0-9]+),\ Errors:\ ([0-9]+).*Time\ elapsed:\ ([0-9.,]+).*\ in\ ([A-Za-z0-9_.$]+) ]]; then
+        KQ=PASS; { [ "${BASH_REMATCH[1]}" != 0 ] || [ "${BASH_REMATCH[2]}" != 0 ]; } && KQ=FAIL
+        N=$(wc -l < thu_tu_chay.csv)
+        echo "$N,${BASH_REMATCH[4]},$KQ,${BASH_REMATCH[3]//,/},$(( $(date +%s) - START ))" >> thu_tu_chay.csv
+      fi
+      if [[ "$line" == *"<<< FAILURE!"* ]] && [ ! -f /tmp/first_fail ]; then
+        echo "$(( $(date +%s) - START )) $(echo "$line" | sed -E 's/.* in ([^ ]+).*/\1/')" > /tmp/first_fail
+      fi
+    else
+      if [ $? -gt 128 ]; then
+        echo "::warning::${CUR##*.} không phản hồi sau ${TREO} s: coi là lỗi (treo), dừng module này"
+        kill -9 "$MPID" 2>/dev/null; pkill -9 -f surefirebooter 2>/dev/null
+        N=$(wc -l < thu_tu_chay.csv)
+        echo "$N,$CUR,FAIL,$TREO,$(( $(date +%s) - START ))" >> thu_tu_chay.csv
+        [ -f /tmp/first_fail ] || echo "$(( $(date +%s) - START )) $CUR" > /tmp/first_fail
+        STATUS=1
+      fi
+      break
     fi
   done
-  [ "${PIPESTATUS[0]}" -ne 0 ] && STATUS=1
+  exec {FD}<&-
+  wait "$MPID" 2>/dev/null || STATUS=1
 done
 TOTAL=$(( $(date +%s) - START ))
 {

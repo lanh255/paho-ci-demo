@@ -16,8 +16,10 @@ while read -r MODULE CLS; do
   fi
   echo "::group::[$I/$N] $SHORT"
   T0=$(date +%s)
-  if mvn -B -q -pl "$MODULE" test -Dtest="$SHORT" -DfailIfNoTests=false; then RES="✅ PASS"
+  # moi ca kiem thu toi da 300 s; qua thoi gian thi coi la loi (treo)
+  if timeout -s KILL 300 mvn -B -q -pl "$MODULE" test -Dtest="$SHORT" -DfailIfNoTests=false; then RES="✅ PASS"
   else
+    pkill -9 -f surefirebooter 2>/dev/null
     RES="❌ FAIL"; STATUS=1
     [ -z "$FIRST_FAIL" ] && FIRST_FAIL=$(( $(date +%s) - START )) && FIRST_NAME="$SHORT"
   fi
