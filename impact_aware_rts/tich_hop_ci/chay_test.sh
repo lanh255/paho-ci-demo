@@ -16,8 +16,8 @@ while read -r MODULE CLS; do
   fi
   echo "::group::[$I/$N] $SHORT"
   T0=$(date +%s)
-  # moi ca kiem thu toi da 300 s; qua thoi gian thi coi la loi (treo)
-  if timeout -s KILL 300 mvn -B -q -pl "$MODULE" test -Dtest="$SHORT" -DfailIfNoTests=false; then RES="✅ PASS"
+  # moi ca kiem thu toi da 600 s; qua thoi gian thi coi la loi (treo). ConnectionLossTest binh thuong mat ~340 s nen 300 s la qua ngan
+  if timeout -s KILL 600 mvn -B -q -pl "$MODULE" test -Dtest="$SHORT" -DfailIfNoTests=false; then RES="✅ PASS"
   else
     pkill -9 -f surefirebooter 2>/dev/null
     RES="❌ FAIL"

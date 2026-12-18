@@ -7,7 +7,7 @@
 # Chay lai o cuoi (khong chay ngay khi loi) de thoi diem loi dau tien cua cac lop khac khong bi day lui.
 # Cach dung: bash chay_lai_loi.sh   (trong thu muc goc kho, sau chay_test.sh hoac chay_toan_bo.sh)
 set -u
-TREO=300
+TREO=600   # bang gioi han moi ca trong chay_test.sh
 CSV=thu_tu_chay.csv
 [ -f "$CSV" ] || exit 0
 SO=0; CC=""
