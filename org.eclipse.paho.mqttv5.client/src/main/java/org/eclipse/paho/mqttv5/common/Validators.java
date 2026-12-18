@@ -5,7 +5,7 @@ public class Validators {
 	public boolean validateClientId(String clientId) {
 		// Count characters, surrogate pairs count as one character.
 		int clientIdLength = 0;
-		for (int i = 0; i <= clientId.length() - 1; i++) {
+		for (int i = 0; i < clientId.length() - 1; i++) {
 			if (isCharacterHighSurrogate(clientId.charAt(i))) {
 				i++;
 			}

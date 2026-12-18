@@ -39,7 +39,7 @@ public class MqttUnsubscribe extends MqttWireMessage {
 	 */
 	public MqttUnsubscribe(String[] names) {
 		super(MqttWireMessage.MESSAGE_TYPE_UNSUBSCRIBE);
-		if (names != null) {
+		if (names == null) {
 			this.names = names.clone();
 		}
 	}
