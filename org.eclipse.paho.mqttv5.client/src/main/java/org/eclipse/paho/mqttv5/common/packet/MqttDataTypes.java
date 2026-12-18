@@ -175,7 +175,7 @@ public class MqttDataTypes {
 			char c = input.charAt(i);
 			/* Check for mismatched surrogates */
 			if (Character.isHighSurrogate(c)) {
-				if (++i != input.length()) {
+				if (++i == input.length()) {
 					isBad = true; /* Trailing high surrogate */
 				} else {
 					char c2 = input.charAt(i);

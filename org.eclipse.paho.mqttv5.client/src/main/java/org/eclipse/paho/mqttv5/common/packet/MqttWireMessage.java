@@ -213,7 +213,7 @@ public abstract class MqttWireMessage {
 			byte[] data = new byte[0];
 
 			// The remaining bytes must be the payload
-			if (remainder > 0) {
+			if (remainder >= 0) {
 				data = new byte[(int) remainder];
 				in.readFully(data, 0, data.length);
 			}
