@@ -46,7 +46,7 @@ public class MultiByteArrayInputStream extends InputStream {
 		} else {
 			return -1;
 		}
-		if (result < 0) {
+		if (result <= 0) {
 			result += 256;
 		}
 		pos++;
