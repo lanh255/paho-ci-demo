@@ -9,6 +9,9 @@
 # Chon che do: ca-ba (so sanh ca 3), nhanh, day-du.
 #   - push: mac dinh ca-ba; ghi [nhanh] hoac [day-du] trong noi dung commit de chon
 #   - bam "Run workflow" tren tab Actions: chon trong danh sach
+# Hoc lai mo hinh: moi-commit (mac dinh) hoac dinh-ky (ghi [hoc-dinh-ky] trong commit, hoac chon khi bam tay).
+#   Ca hai che do: khong co build loi moi thi dung lai mo hinh cu (du lieu hoc khong doi).
+#   dinh-ky: hoc lai sau chu_ky_hoc build loi moi (mac dinh 3), hoac som hon neu APFDc tut ro.
 # Bo nao hoc them tu ket qua day du nhat co: hien tai > day du (deu du 49 test) > nhanh (chi test da chon).
 # Chi chay khi co push len nhanh vong-lap hoac bam tay (khong chay cho pull request tu ben ngoai),
 # va moi lan chi mot vong (concurrency) de lich su luon theo dung thu tu thoi gian.
@@ -24,6 +27,15 @@ on:
         type: choice
         options: [ca-ba, nhanh, day-du]
         default: ca-ba
+      che_do_hoc:
+        description: "Học lại mô hình: mỗi commit (như thực nghiệm) hay định kỳ"
+        type: choice
+        options: [moi-commit, dinh-ky]
+        default: moi-commit
+      chu_ky_hoc:
+        description: "Định kỳ: học lại sau bao nhiêu build có lỗi mới (1–11)"
+        type: string
+        default: "3"
 
 concurrency:
   group: vong-lap
@@ -67,7 +79,11 @@ jobs:
           git -C "$env:WORK/kho_phan_tich" diff --name-only "${{ github.sha }}^" "${{ github.sha }}" | Out-File -Encoding ascii changed.txt
           Get-Content changed.txt
       - name: Understand + đặc trưng TCP-CI + Random Forest (chỉ học từ build trước)
+        env:
+          CHE_DO_HOC: ${{ inputs.che_do_hoc || (contains(github.event.head_commit.message, '[hoc-dinh-ky]') && 'dinh-ky') || 'moi-commit' }}
+          CHU_KY_HOC: ${{ inputs.chu_ky_hoc || '3' }}
         run: |
+          Write-Output "Hoc lai mo hinh: $env:CHE_DO_HOC (chu ky $env:CHU_KY_HOC build loi)"
           $env:THOI_DIEM = git -C "$env:WORK/kho_phan_tich" log -1 --format=%cI "${{ github.sha }}"
           & $env:PY -W ignore "$env:CODE/bo_nao.py" du_doan $env:WORK "${{ github.sha }}" "${{ github.run_id }}" $env:THOI_DIEM du_lieu.json
           if ($LASTEXITCODE) { exit 1 }
