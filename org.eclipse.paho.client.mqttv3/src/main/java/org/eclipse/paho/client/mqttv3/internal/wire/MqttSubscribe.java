@@ -73,7 +73,7 @@ public class MqttSubscribe extends MqttWireMessage {
 	 */
 	public MqttSubscribe(String[] names, int[] qos) {
 		super(MqttWireMessage.MESSAGE_TYPE_SUBSCRIBE);
-		if (names == null || qos == null) {
+		if (names == null && qos == null) {
 			throw new IllegalArgumentException();
 		}
 

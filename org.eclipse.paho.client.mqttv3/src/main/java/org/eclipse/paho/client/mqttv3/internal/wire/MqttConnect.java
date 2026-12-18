@@ -102,7 +102,7 @@ public class MqttConnect extends MqttWireMessage {
 
 			if (mqttVersion == 3) {
 				encodeUTF8(dos, "MQIsdp");
-			} else if (mqttVersion != 4) {
+			} else if (mqttVersion == 4) {
 				encodeUTF8(dos, "MQTT");
 			}
 			dos.write(mqttVersion);
