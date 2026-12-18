@@ -97,7 +97,7 @@ public class MqttDisconnect extends MqttWireMessage {
 
 			// Write Identifier / Value Fields
 			byte[] identifierValueFieldsByteArray = this.properties.encodeProperties();
-			if (identifierValueFieldsByteArray.length != 0) {
+			if (identifierValueFieldsByteArray.length == 0) {
 				outputStream.write(identifierValueFieldsByteArray);
 				outputStream.flush();
 			}
