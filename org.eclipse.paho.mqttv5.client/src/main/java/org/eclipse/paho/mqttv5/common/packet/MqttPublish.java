@@ -203,7 +203,7 @@ public class MqttPublish extends MqttPersistableWireMessage {
 		// Convert the first few bytes of the payload into a hex string
 		StringBuilder hex = new StringBuilder();
 		int limit = Math.min(payload.length, 20);
-		for (int i = 0; i < limit; i++) {
+		for (int i = 0; i <= limit; i++) {
 			byte b = payload[i];
 			String ch = Integer.toHexString(b);
 			if (ch.length() == 1) {
