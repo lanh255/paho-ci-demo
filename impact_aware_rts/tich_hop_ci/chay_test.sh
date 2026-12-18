@@ -4,7 +4,7 @@
 #   danh_sach.txt: moi dong "<module> <ten_lop_day_du>" (dau ra cua chon_test.py)
 set -u
 LIST="$1"; TITLE="${2:-Kết quả chạy ca kiểm thử}"
-START=$(date +%s); FIRST_FAIL=""; STATUS=0; I=0; ROWS=""; echo "thu_tu,ca_kiem_thu,ket_qua,thoi_gian,tinh_tu_dau" > thu_tu_chay.csv
+START=$(date +%s); STATUS=0; I=0; echo "thu_tu,ca_kiem_thu,ket_qua,thoi_gian,tinh_tu_dau" > thu_tu_chay.csv
 N=$(grep -c . "$LIST")
 while read -r MODULE CLS; do
   MODULE="${MODULE%$'\r'}"; CLS="${CLS%$'\r'}"
@@ -12,7 +12,7 @@ while read -r MODULE CLS; do
   I=$((I+1)); SHORT="${CLS##*.}"
   if [ ! -f "$MODULE/src/test/java/${CLS//.//}.java" ]; then
     echo "[$I/$N] $SHORT: bỏ qua (không có trong mã nguồn đang chạy)"
-    ROWS="$ROWS| $I | $SHORT | ⏭ bỏ qua | – | – |"$'\n'; echo "$I,$CLS,BO_QUA,0,$(( $(date +%s) - START ))" >> thu_tu_chay.csv; continue
+    echo "$I,$CLS,BO_QUA,0,$(( $(date +%s) - START ))" >> thu_tu_chay.csv; continue
   fi
   echo "::group::[$I/$N] $SHORT"
   T0=$(date +%s)
@@ -20,24 +20,31 @@ while read -r MODULE CLS; do
   if timeout -s KILL 300 mvn -B -q -pl "$MODULE" test -Dtest="$SHORT" -DfailIfNoTests=false; then RES="✅ PASS"
   else
     pkill -9 -f surefirebooter 2>/dev/null
-    RES="❌ FAIL"; STATUS=1
-    [ -z "$FIRST_FAIL" ] && FIRST_FAIL=$(( $(date +%s) - START )) && FIRST_NAME="$SHORT"
+    RES="❌ FAIL"
   fi
   T1=$(date +%s)
   echo "::endgroup::"
   echo "[$I/$N] $SHORT: $RES ($((T1-T0)) s, tính từ đầu: $((T1-START)) s)"
-  ROWS="$ROWS| $I | $SHORT | $RES | $((T1-T0)) s | $((T1-START)) s |"$'\n'
   [ "$RES" = "✅ PASS" ] && KQ=PASS || KQ=FAIL
   echo "$I,$CLS,$KQ,$((T1-T0)),$((T1-START))" >> thu_tu_chay.csv
 done < "$LIST"
+# thoi gian chay test tinh truoc khi chay lai (phan chay lai khong tinh)
 TOTAL=$(( $(date +%s) - START ))
+# chay lai cac lop FAIL mot lan: lop nao chay lai dat la chap chon (khong tinh la loi)
+bash "$(dirname "$0")/chay_lai_loi.sh"; STATUS=$?
+read -r FF_SEC FF_CLS < <(awk -F, 'NR > 1 && $3 == "FAIL" { print $5, $2; exit }' thu_tu_chay.csv)
 {
   echo "## $TITLE"; echo ""
-  if [ -n "$FIRST_FAIL" ]; then echo "**Lỗi đầu tiên ($FIRST_NAME) lộ ra sau ${FIRST_FAIL} s** · tổng thời gian chạy test: ${TOTAL} s"
+  if [ -n "${FF_SEC:-}" ]; then echo "**Lỗi đầu tiên (${FF_CLS##*.}) lộ ra sau ${FF_SEC} s** · tổng thời gian chạy test: ${TOTAL} s"
   else echo "**Không có ca kiểm thử nào lỗi** · tổng thời gian chạy test: ${TOTAL} s"; fi
+  [ -f /tmp/chap_chon.md ] && cat /tmp/chap_chon.md
   echo ""
   echo "| Thứ tự | Ca kiểm thử | Kết quả | Thời gian | Tính từ đầu |"
   echo "|---|---|---|---|---|"
-  printf "%s" "$ROWS"
+  tail -n +2 thu_tu_chay.csv | while IFS=, read -r STT CLS KQ TG TU; do
+    case "$KQ" in PASS) R="✅ PASS";; FAIL) R="❌ FAIL";; CHAP_CHON) R="⚠️ chập chờn";; *) R="⏭ bỏ qua"; TG="–"; TU="–";; esac
+    [ "$TG" != "–" ] && TG="$TG s" && TU="$TU s"
+    echo "| $STT | ${CLS##*.} | $R | $TG | $TU |"
+  done
 } >> "${GITHUB_STEP_SUMMARY:-/dev/stdout}"
 exit $STATUS

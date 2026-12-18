@@ -57,8 +57,13 @@ jobs:
           Write-Output "Che do: $m"
       - name: Lấy đúng commit này về kho phân tích (không lấy commit sau nó)
         run: |
-          git -C "$env:WORK/kho_phan_tich" fetch -q "https://github.com/${{ github.repository }}" "+${{ github.sha }}:refs/heads/vong-lap"
-          if ($LASTEXITCODE) { exit 1 }
+          # mat mang tam thoi: thu lai toi da 2 lan, moi lan cach 30 giay
+          foreach ($lan in 0..2) {
+            git -C "$env:WORK/kho_phan_tich" fetch -q "https://github.com/${{ github.repository }}" "+${{ github.sha }}:refs/heads/vong-lap"
+            if (-not $LASTEXITCODE) { break }
+            if ($lan -eq 2) { exit 1 }
+            Write-Output "Lay commit loi, thu lai lan $($lan + 1)/2"; Start-Sleep 30
+          }
           git -C "$env:WORK/kho_phan_tich" diff --name-only "${{ github.sha }}^" "${{ github.sha }}" | Out-File -Encoding ascii changed.txt
           Get-Content changed.txt
       - name: Understand + đặc trưng TCP-CI + Random Forest (chỉ học từ build trước)

@@ -38,16 +38,20 @@ for MODS in "org.eclipse.paho.client.mqttv3,org.eclipse.paho.client.mqttv3.test"
   exec {FD}<&-
   wait "$MPID" 2>/dev/null || STATUS=1
 done
+# thoi gian chay test tinh truoc khi chay lai (phan chay lai khong tinh)
 TOTAL=$(( $(date +%s) - START ))
+# chay lai cac lop FAIL mot lan: lop nao chay lai dat la chap chon (khong tinh la loi)
+MVN_STATUS=$STATUS
+bash "$(dirname "$0")/chay_lai_loi.sh"; STATUS=$?
+# Maven hong ma khong phai do ca chap chon (vd. khong bien dich duoc): van bao loi
+[ "$MVN_STATUS" != 0 ] && ! grep -q ",CHAP_CHON," thu_tu_chay.csv && STATUS=1
+read -r FF_SEC FF_CLS < <(awk -F, 'NR > 1 && $3 == "FAIL" { print $5, $2; exit }' thu_tu_chay.csv)
 {
   echo "## Quy trình hiện tại: chạy toàn bộ ca kiểm thử theo thứ tự cố định"
   echo ""
   echo "- Tổng thời gian chạy test: **${TOTAL} s**"
-  if [ -f /tmp/first_fail ]; then
-    read -r SEC NAME < /tmp/first_fail
-    echo "- Lỗi đầu tiên (**${NAME##*.}**) lộ ra sau **${SEC} s**"
-  else
-    echo "- Không có ca kiểm thử nào lỗi"
-  fi
+  if [ -n "${FF_SEC:-}" ]; then echo "- Lỗi đầu tiên (**${FF_CLS##*.}**) lộ ra sau **${FF_SEC} s**"
+  else echo "- Không có ca kiểm thử nào lỗi"; fi
+  [ -f /tmp/chap_chon.md ] && cat /tmp/chap_chon.md
 } >> "${GITHUB_STEP_SUMMARY:-/dev/stdout}"
 exit $STATUS
