@@ -50,7 +50,7 @@ public class MqttPubComp extends MqttAck {
 		} else {
 			reasonCode = 0;
 		}
-		if (remainder >= 4) {
+		if (remainder > 4) {
 			this.properties.decodeProperties(dis);
 		}
 		dis.close();

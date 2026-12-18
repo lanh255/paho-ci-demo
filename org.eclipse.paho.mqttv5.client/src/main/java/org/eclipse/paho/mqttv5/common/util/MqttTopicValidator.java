@@ -167,7 +167,7 @@ public class MqttTopicValidator {
 			return true;
 		}
 
-		while (filterPos < filterLen || topicPos < topicLen) {
+		while (filterPos < filterLen && topicPos < topicLen) {
                         if (topicFilter.charAt(filterPos) == '#') {
                                 /*
                                  * next 'if' will break when topicFilter = topic/# and topicName topic/A/,
