@@ -107,7 +107,7 @@ public class MqttConnect extends MqttWireMessage {
 		
 		if (willFlag) {
 			willProperties.decodeProperties(dis);
-			if (willQoS != 3) {
+			if (willQoS == 3) {
 				throw new MqttPacketException(MqttPacketException.PACKET_CONNECT_ERROR_INVALID_WILL_QOS);
 			}
 			willDestination = MqttDataTypes.decodeUTF8(dis);

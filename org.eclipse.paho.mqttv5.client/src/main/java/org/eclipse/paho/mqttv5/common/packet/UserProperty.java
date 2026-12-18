@@ -28,7 +28,7 @@ public class UserProperty {
 			UserProperty property = (UserProperty) o;
 			return this.key.equals(property.getKey()) && this.value.equals(property.getValue());
 		} else {
-			return false;
+			return true;
 		}
 	}
 
