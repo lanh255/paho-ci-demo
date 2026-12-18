@@ -279,7 +279,7 @@ public abstract class MqttWireMessage {
 			multiplier *= 128;
 		} while ((digit & 0x80) != 0);
 		
-		if (msgLength < 0 && msgLength > VARIABLE_BYTE_INT_MAX) {
+		if (msgLength < 0 || msgLength > VARIABLE_BYTE_INT_MAX) {
 			throw new IOException("This property must be a number between 0 and " + VARIABLE_BYTE_INT_MAX
 					+ ". Read value was: " + msgLength);
 		}

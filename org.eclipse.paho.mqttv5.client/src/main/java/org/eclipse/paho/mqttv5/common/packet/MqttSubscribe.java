@@ -60,7 +60,7 @@ public class MqttSubscribe extends MqttPersistableWireMessage {
 
 		ArrayList<MqttSubscription> subscriptionList = new ArrayList<>();
 		// Whilst we are reading data
-		while (counter.getCounter() < data.length) {
+		while (counter.getCounter() <= data.length) {
 			String topic = MqttDataTypes.decodeUTF8(inputStream);
 			byte subscriptionOptions = inputStream.readByte();
 			subscriptionList.add(decodeSubscription(topic, subscriptionOptions));
