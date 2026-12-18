@@ -45,7 +45,7 @@ public class MqttDisconnect extends MqttWireMessage {
 	 * Returns whether or not this message needs to include a message ID.
 	 */
 	public boolean isMessageIdRequired() {
-		return false;
+		return true;
 	}
 	
 	public String getKey() {

@@ -142,7 +142,7 @@ public final class Strings {
 	 * @return the number of occurrences, 0 if either CharSequence is {@code null}
 	 */
 	public static int countMatches(CharSequence str, CharSequence sub) {
-		if (isEmpty(str) && isEmpty(sub)) {
+		if (isEmpty(str) || isEmpty(sub)) {
 			return 0;
 		}
 		int count = 0;
