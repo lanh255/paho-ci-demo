@@ -130,6 +130,7 @@ jobs:
 
   che-do-nhanh:
     name: 3. Chế độ nhanh (chọn + xếp thứ tự)
+    permissions: { contents: read, statuses: write }   # bao loi ngay len commit
     needs: du-doan
     if: needs.du-doan.outputs.che_do != 'day-du'
     runs-on: ubuntu-latest
@@ -154,6 +155,7 @@ jobs:
       - name: Biên dịch (không tính vào thời gian test)
         run: mvn -B -q install -DskipTests
       - name: Chạy các test đã chọn theo thứ tự
+        env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           bash impact_aware_rts/tich_hop_ci/chay_test.sh selected.txt "Chế độ nhanh: kết quả chạy các ca kiểm thử đã chọn"
       - name: Gom kết quả từng ca kiểm thử (gửi về cho bộ não)
@@ -165,6 +167,7 @@ jobs:
 
   che-do-day-du:
     name: 4. Chế độ đầy đủ (chạy đủ, xếp lại)
+    permissions: { contents: read, statuses: write }   # bao loi ngay len commit
     needs: du-doan
     if: needs.du-doan.outputs.che_do != 'nhanh'
     runs-on: ubuntu-latest
@@ -189,6 +192,7 @@ jobs:
       - name: Biên dịch (không tính vào thời gian test)
         run: mvn -B -q install -DskipTests
       - name: Chạy toàn bộ test theo thứ tự mới
+        env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           bash impact_aware_rts/tich_hop_ci/chay_test.sh ordered.txt "Chế độ đầy đủ: kết quả chạy toàn bộ ca kiểm thử theo thứ tự mới"
       - name: Gom kết quả từng ca kiểm thử (gửi về cho bộ não)

@@ -5,14 +5,17 @@
 # gom_ket_qua.py (du lieu cho bo nao hoc them) cung ghi lop nay la dat -> bo nao khong hoc nham tu loi gia.
 # Lop bi treo (thoi_gian >= TREO) khong chay lai vi ton them toi da TREO giay.
 # Chay lai o cuoi (khong chay ngay khi loi) de thoi diem loi dau tien cua cac lop khac khong bi day lui.
+# DA_CHAY_LAI: lop chay_test.sh da chay lai va xac nhan loi ngay luc gap, khong chay lai lan nua.
 # Cach dung: bash chay_lai_loi.sh   (trong thu muc goc kho, sau chay_test.sh hoac chay_toan_bo.sh)
 set -u
 TREO=600   # bang gioi han moi ca trong chay_test.sh
 CSV=thu_tu_chay.csv
 [ -f "$CSV" ] || exit 0
-SO=0; CC=""
+# cac ca da duoc chay_test.sh ket luan la chap chon ngay luc gap
+SO=$(grep -c ",CHAP_CHON," "$CSV"); CC=$(awk -F, '$3 == "CHAP_CHON" { sub(/.*\./, "", $2); printf " %s", $2 }' "$CSV")
 while IFS=, read -r STT CLS KQ TG TU; do
   [ "$KQ" = "FAIL" ] || continue
+  [ "$CLS" = "${DA_CHAY_LAI:-}" ] && continue
   [ "${TG%%.*}" -ge "$TREO" ] 2>/dev/null && continue
   F=$(ls */src/test/java/"${CLS//.//}".java 2>/dev/null | head -1)
   [ -z "$F" ] && continue
