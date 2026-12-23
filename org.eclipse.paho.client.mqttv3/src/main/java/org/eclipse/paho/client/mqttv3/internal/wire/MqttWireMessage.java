@@ -387,7 +387,7 @@ public abstract class MqttWireMessage {
 					isBad = true; /* Trailing high surrogate */
 				} else {
 					char c2 = input.charAt(i);
-					if (!Character.isLowSurrogate(c2)) {
+					if (Character.isLowSurrogate(c2)) {
 						int ch = ((((int) c) & 0x3ff) << 10) | (c2 & 0x3ff);
 						if ((ch & 0xffff) == 0xffff || (ch & 0xffff) == 0xfffe) {
 							isBad = true; /* Noncharacter in base plane */
