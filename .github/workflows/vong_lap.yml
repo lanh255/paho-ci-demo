@@ -210,6 +210,8 @@ jobs:
     timeout-minutes: 30
     defaults: { run: { shell: powershell } }
     steps:
+      - name: Xoá kết quả của lần chạy trước (máy này giữ lại thư mục làm việc)
+        run: if (Test-Path kq) { Remove-Item -Recurse -Force kq }
       - uses: actions/download-artifact@v4
         with: { pattern: ket-qua-*, path: kq }
       - uses: actions/download-artifact@v4
